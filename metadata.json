@@ -1,0 +1,8 @@
+{
+  "name": "ULTIMA-TG v7.0",
+  "description": "Private Telegram-like ecosystem with AI integration (Ollama), GPU media processing (NVENC), and unlimited file system.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}

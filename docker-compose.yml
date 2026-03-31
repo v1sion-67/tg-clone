@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  # Main Backend (Go/FastAPI equivalent in Node.js for this demo)
+  backend:
+    build: .
+    container_name: ultima_backend
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - REDIS_URL=redis://redis:6379
+      - POSTGRES_URL=postgres://user:pass@postgres:5432/ultima
+      - OLLAMA_HOST=http://host.docker.internal:11434
+    depends_on:
+      - postgres
+      - redis
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+  # Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: ultima_db
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: pass
+      POSTGRES_DB: ultima
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  # Cache & Queues
+  redis:
+    image: redis:7-alpine
+    container_name: ultima_redis
+
+  # Local S3 (MinIO)
+  minio:
+    image: minio/minio
+    container_name: ultima_s3
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+
+volumes:
+  pgdata:
+  minio_data:
